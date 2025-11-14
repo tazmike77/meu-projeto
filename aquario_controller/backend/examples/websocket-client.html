@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shelly Backend - WebSocket Client</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .connected {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .disconnected {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        #log {
+            background-color: #000;
+            color: #0f0;
+            padding: 15px;
+            border-radius: 4px;
+            height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+        .log-entry {
+            margin-bottom: 5px;
+        }
+        .log-timestamp {
+            color: #888;
+        }
+        .log-event {
+            color: #ff0;
+            font-weight: bold;
+        }
+        .log-error {
+            color: #f00;
+        }
+        .devices {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .device-card {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        .device-name {
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+        .device-data {
+            font-size: 14px;
+            margin: 5px 0;
+        }
+        input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Shelly Backend - WebSocket Client</h1>
+
+    <div class="container">
+        <h2>Conexão</h2>
+        <div id="status" class="status disconnected">Desconectado</div>
+        <div>
+            <input type="text" id="wsUrl" value="ws://localhost:3001/ws" placeholder="WebSocket URL" style="width: 300px;">
+            <button id="connectBtn" onclick="connect()">Conectar</button>
+            <button id="disconnectBtn" onclick="disconnect()" disabled>Desconectar</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>Ações</h2>
+        <button onclick="sendPing()" id="pingBtn" disabled>Enviar Ping</button>
+        <button onclick="subscribe()" id="subscribeBtn" disabled>Subscrever Todos</button>
+        <button onclick="unsubscribe()" id="unsubscribeBtn" disabled>Cancelar Subscrição</button>
+        <button onclick="clearLog()">Limpar Log</button>
+        <button onclick="loadDevices()">Carregar Dispositivos</button>
+    </div>
+
+    <div class="container">
+        <h2>Dispositivos</h2>
+        <div id="devices" class="devices">
+            <p>Clique em "Carregar Dispositivos" para listar os dispositivos disponíveis.</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>Log de Eventos</h2>
+        <div id="log"></div>
+    </div>
+
+    <script>
+        let ws = null;
+        let devices = [];
+
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+
+            let html = `<span class="log-timestamp">[${timestamp}]</span> `;
+
+            if (type === 'error') {
+                html += `<span class="log-error">${message}</span>`;
+            } else if (type === 'event') {
+                html += `<span class="log-event">${message}</span>`;
+            } else {
+                html += message;
+            }
+
+            entry.innerHTML = html;
+            logDiv.appendChild(entry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function connect() {
+            const url = document.getElementById('wsUrl').value;
+            log(`Conectando a ${url}...`);
+
+            ws = new WebSocket(url);
+
+            ws.onopen = () => {
+                log('Conexão estabelecida!', 'event');
+                updateStatus(true);
+            };
+
+            ws.onmessage = (event) => {
+                try {
+                    const message = JSON.parse(event.data);
+                    log(`Evento recebido: ${message.event}`, 'event');
+                    log(`Dados: ${JSON.stringify(message.data, null, 2)}`);
+
+                    // Atualiza cards de dispositivos em tempo real
+                    if (message.data.deviceId) {
+                        updateDeviceCard(message.data.deviceId, message.event, message.data);
+                    }
+                } catch (error) {
+                    log(`Erro ao processar mensagem: ${error.message}`, 'error');
+                }
+            };
+
+            ws.onerror = (error) => {
+                log(`Erro WebSocket: ${error}`, 'error');
+            };
+
+            ws.onclose = () => {
+                log('Conexão fechada', 'event');
+                updateStatus(false);
+            };
+        }
+
+        function disconnect() {
+            if (ws) {
+                ws.close();
+                ws = null;
+            }
+        }
+
+        function updateStatus(connected) {
+            const statusDiv = document.getElementById('status');
+            const connectBtn = document.getElementById('connectBtn');
+            const disconnectBtn = document.getElementById('disconnectBtn');
+            const pingBtn = document.getElementById('pingBtn');
+            const subscribeBtn = document.getElementById('subscribeBtn');
+            const unsubscribeBtn = document.getElementById('unsubscribeBtn');
+
+            if (connected) {
+                statusDiv.textContent = 'Conectado';
+                statusDiv.className = 'status connected';
+                connectBtn.disabled = true;
+                disconnectBtn.disabled = false;
+                pingBtn.disabled = false;
+                subscribeBtn.disabled = false;
+                unsubscribeBtn.disabled = false;
+            } else {
+                statusDiv.textContent = 'Desconectado';
+                statusDiv.className = 'status disconnected';
+                connectBtn.disabled = false;
+                disconnectBtn.disabled = true;
+                pingBtn.disabled = true;
+                subscribeBtn.disabled = true;
+                unsubscribeBtn.disabled = true;
+            }
+        }
+
+        function sendPing() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                const message = { type: 'ping' };
+                ws.send(JSON.stringify(message));
+                log('Ping enviado');
+            }
+        }
+
+        function subscribe() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                const deviceIds = devices.map(d => d.id);
+                const message = {
+                    type: 'subscribe',
+                    devices: deviceIds
+                };
+                ws.send(JSON.stringify(message));
+                log(`Subscrito a ${deviceIds.length} dispositivos`);
+            }
+        }
+
+        function unsubscribe() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                const message = { type: 'unsubscribe' };
+                ws.send(JSON.stringify(message));
+                log('Subscrição cancelada');
+            }
+        }
+
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+        }
+
+        async function loadDevices() {
+            try {
+                log('Carregando dispositivos...');
+                const response = await fetch('http://localhost:3001/api/devices');
+                const data = await response.json();
+
+                if (data.success) {
+                    devices = data.devices;
+                    log(`${devices.length} dispositivos encontrados`, 'event');
+                    renderDevices(devices);
+                } else {
+                    log('Erro ao carregar dispositivos', 'error');
+                }
+            } catch (error) {
+                log(`Erro ao carregar dispositivos: ${error.message}`, 'error');
+            }
+        }
+
+        function renderDevices(deviceList) {
+            const devicesDiv = document.getElementById('devices');
+            devicesDiv.innerHTML = '';
+
+            deviceList.forEach(device => {
+                const card = document.createElement('div');
+                card.className = 'device-card';
+                card.id = `device-${device.id}`;
+                card.innerHTML = `
+                    <div class="device-name">${device.name}</div>
+                    <div class="device-data">ID: ${device.id}</div>
+                    <div class="device-data">Modelo: ${device.model}</div>
+                    <div class="device-data">IP: ${device.ip}</div>
+                    <div class="device-data">Geração: ${device.generation}</div>
+                    <div id="device-${device.id}-status" class="device-data"></div>
+                `;
+                devicesDiv.appendChild(card);
+            });
+        }
+
+        function updateDeviceCard(deviceId, event, data) {
+            const statusDiv = document.getElementById(`device-${deviceId}-status`);
+            if (!statusDiv) return;
+
+            let statusText = '';
+
+            switch (event) {
+                case 'temperature':
+                    if (data.temperature) {
+                        statusText = `Temperatura: ${data.temperature.temperature}°C`;
+                    }
+                    break;
+                case 'power':
+                    if (data.power) {
+                        statusText = `Potência: ${data.power.power}W`;
+                    }
+                    break;
+                case 'status':
+                    if (data.status && data.status.relays) {
+                        const relayStates = data.status.relays.map(r => r.state ? 'ON' : 'OFF').join(', ');
+                        statusText = `Relés: ${relayStates}`;
+                    }
+                    break;
+            }
+
+            if (statusText) {
+                statusDiv.innerHTML = statusText;
+                statusDiv.style.color = '#28a745';
+            }
+        }
+
+        // Carrega dispositivos ao iniciar
+        window.onload = () => {
+            log('Cliente WebSocket iniciado');
+            loadDevices();
+        };
+    </script>
+</body>
+</html>

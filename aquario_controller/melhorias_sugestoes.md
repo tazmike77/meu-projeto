@@ -1,0 +1,18 @@
+# Melhorias e Sugestões
+
+## Resumo da Análise
+O repositório oferece uma stack completa (React + Node.js + MQTT + Influx + Grafana), mas várias peças estão desconectadas ou sem automação. Abaixo estão as intervenções que trariam maior retorno para confiabilidade, segurança e produtividade.
+
+## Itens Prioritários
+1. **Testes automatizados inexistentes** – O backend ainda expõe o script `npm test` como um placeholder que falha por design (`backend/package.json:6-10`), e o frontend não possui qualquer suíte. Configure Jest + SuperTest para cobrir os controladores/serviços principais e Vitest/React Testing Library para componentes críticos, adicionando essas execuções ao pipeline CI/CD.
+2. **Contrato de API desalinhado com o frontend** – `frontend/src/services/api.js` chama endpoints agregadores (`/api/power`, `/api/temperature`, `/api/relay/:id`), porém o router expõe apenas rotas por dispositivo (`backend/src/routes/api.routes.js:10-34`). Decida entre (a) criar endpoints de agregação no backend usando os dados já presentes no cache/polling ou (b) remover/inativar essas chamadas no frontend para evitar 404/500 silenciosos.
+3. **Configurações de API e WebSocket hardcoded** – Apesar de existir `frontend/.env.example`, o código usa constantes (`frontend/src/services/api.js:1`) e deriva o WebSocket somente de `window.location` (`frontend/src/App.jsx:12-18`). Centralize URLs em `import.meta.env.VITE_*` e documente como propagar esses valores no `Dockerfile` para permitir deploys atrás de proxies ou domínios distintos.
+4. **Dados não são persistidos no InfluxDB** – O Compose levanta InfluxDB/Grafana (`docker-compose.yml:17-57`), mas não há nenhuma referência ao cliente do Influx no backend (`rg 'influx' backend/src` não retorna resultados). Acrescente um serviço de escrita (p. ex. via `@influxdata/influxdb-client`) dentro do polling para registrar potência, temperatura e eventos, destravando dashboards históricos reais.
+5. **Credenciais padrão expostas** – Variáveis como `password1234` para o Influx e `admin/admin` no Grafana permanecem hardcoded em `docker-compose.yml:25-52`. Mova essas configurações para arquivos `.env`, use secrets/`env_file` e documente um processo de rotação mínima antes de qualquer ambiente conectado.
+6. **Descoberta/polling com gargalo** – O scanner percorre 254 IPs sequencialmente, com lotes de 20 requests e sem backoff (`backend/src/services/discovery.js:60-118`). Quando a rede cresce, o intervalo de cinco minutos não garante cobertura. Avalie usar libs como `p-limit` com filas configuráveis, armazenar última falha para backoff exponencial e incorporar métricas de tempo de scan no endpoint `/debug/websocket`.
+
+## Melhorias de Médio Prazo
+7. **Compose alternativo desatualizado** – `docker-compose.frontend.yml` mantém um “backend” fictício e credenciais divergentes. Atualize-o ou remova para não confundir novos contribuidores; se for mantido, alinhe variáveis e defina comentários claros sobre quando utilizar cada arquivo.
+8. **Observabilidade** – Hoje apenas logs são emitidos. Adicionar métricas Prometheus (contadores de eventos de WebSocket, latências de polling) e alertas de “dispositivo offline” facilitaria o diagnóstico de falhas de sensores.
+9. **Fluxo de entrega** – Não há `.git` nesta cópia, mas recomenda-se documentar uma convenção de branches + CI (lint/test/build) e exigir evidências (curl, screenshots) em PRs, conforme já sugerido em `AGENTS.md`.
+10. **Experiência do operador** – Criar painéis Grafana e flows Node-RED de exemplo dentro de `docs/` reduziria o tempo de onboarding e mostraria o valor do ecossistema completo.

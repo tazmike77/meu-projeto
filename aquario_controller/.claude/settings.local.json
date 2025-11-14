@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tree -L 2 -a:*)",
+      "WebSearch",
+      "Bash(mkdir:*)",
+      "WebFetch(domain:shelly-api-docs.shelly.cloud)",
+      "Bash(chmod:*)",
+      "Bash(tree:*)",
+      "Bash(wc:*)",
+      "Bash(cat:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

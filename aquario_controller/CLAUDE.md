@@ -1,0 +1,1 @@
+- Utiliza sempres variaveis descritivas. guarda o contexto

@@ -1,0 +1,113 @@
+version: '3.8'
+
+services:
+  # Frontend - Shelly Controller Dashboard
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: shelly_frontend
+    ports:
+      - "80:80"
+    environment:
+      - NODE_ENV=production
+    networks:
+      - shelly_network
+    depends_on:
+      - backend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+
+  # Backend API (placeholder - ajustar conforme backend real)
+  backend:
+    image: node:20-alpine
+    container_name: shelly_backend
+    ports:
+      - "3001:3001"
+    networks:
+      - shelly_network
+    # Adicione aqui a configuração do seu backend
+    command: echo "Replace with actual backend service"
+
+  # Mosquitto MQTT Broker (existente)
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    container_name: mosquitto
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+    networks:
+      - shelly_network
+    restart: unless-stopped
+
+  # InfluxDB (existente)
+  influxdb:
+    image: influxdb:2.7
+    container_name: influxdb
+    ports:
+      - "8086:8086"
+    environment:
+      - INFLUXDB_DB=shelly
+      - INFLUXDB_HTTP_AUTH_ENABLED=false
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=admin
+      - DOCKER_INFLUXDB_INIT_PASSWORD=adminpassword
+      - DOCKER_INFLUXDB_INIT_ORG=shelly
+      - DOCKER_INFLUXDB_INIT_BUCKET=sensors
+    volumes:
+      - ./influxdb_data:/var/lib/influxdb2
+    networks:
+      - shelly_network
+    restart: unless-stopped
+
+  # Grafana (existente)
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_INSTALL_PLUGINS=
+    volumes:
+      - ./grafana_data:/var/lib/grafana
+    networks:
+      - shelly_network
+    depends_on:
+      - influxdb
+    restart: unless-stopped
+
+  # Node-RED (existente)
+  nodered:
+    image: nodered/node-red:latest
+    container_name: nodered
+    ports:
+      - "1880:1880"
+    volumes:
+      - ./nodered_data:/data
+    networks:
+      - shelly_network
+    depends_on:
+      - mosquitto
+      - influxdb
+    restart: unless-stopped
+
+networks:
+  shelly_network:
+    driver: bridge
+
+volumes:
+  influxdb_data:
+  grafana_data:
+  mosquitto_data:
+  mosquitto_log:
+  nodered_data:
