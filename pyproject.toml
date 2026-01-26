@@ -1,0 +1,40 @@
+[tool.poetry]
+name = "python-automation-tests"
+version = "1.0.0"
+description = "Automated testing framework using pytest with API and Frontend tests"
+authors = ["Your Name <your.email@example.com>"]
+readme = "README.md"
+packages = [{include = "tests"}, {include = "utils"}]
+
+[tool.poetry.dependencies]
+python = "^3.10"
+requests = "^2.32.3"
+selenium = "^4.27.1"
+webdriver-manager = "^4.0.2"
+python-dotenv = "^1.0.1"
+pyyaml = "^6.0.2"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.4"
+pytest-html = "^4.1.1"
+pytest-xdist = "^3.5.0"
+pytest-responses = "^0.5.1"
+allure-pytest = "^2.13.5"
+jsonschema = "^4.23.0"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+markers = [
+    "api: API tests",
+    "frontend: Frontend tests",
+    "smoke: Smoke tests (quick)",
+    "regression: Regression tests",
+]
+addopts = "-v --tb=short"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
