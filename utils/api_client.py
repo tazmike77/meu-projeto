@@ -1,6 +1,6 @@
 """
-Cliente HTTP para testes de API.
-Encapsula requests com funcionalidades comuns.
+HTTP client for API testing.
+Encapsulates requests with common functionality.
 """
 import requests
 from typing import Any, Optional
@@ -9,30 +9,30 @@ from utils.config import Config
 
 class APIClient:
     """
-    Cliente HTTP reutilizável para testes de API.
-    Fornece métodos para GET, POST, PUT, DELETE com configuração centralizada.
+    Reusable HTTP client for API testing.
+    Provides methods for GET, POST, PUT, DELETE with centralized configuration.
     """
 
     def __init__(self, base_url: Optional[str] = None):
         """
-        Inicializa o cliente API.
+        Initializes the API client.
 
         Args:
-            base_url: URL base da API. Se não fornecido, usa a configuração.
+            base_url: API base URL. If not provided, uses configuration.
         """
         self.config = Config()
         self.base_url = base_url or self.config.api_base_url
         self.session = requests.Session()
         self.timeout = self.config.api_timeout
 
-        # Configurar headers padrão
+        # Configure default headers
         self.session.headers.update({
             "Content-Type": "application/json",
             "Accept": "application/json"
         })
 
     def _build_url(self, endpoint: str) -> str:
-        """Constrói a URL completa."""
+        """Builds the complete URL."""
         endpoint = endpoint.lstrip("/")
         return f"{self.base_url.rstrip('/')}/{endpoint}"
 
@@ -43,12 +43,12 @@ class APIClient:
         headers: Optional[dict] = None
     ) -> requests.Response:
         """
-        Executa requisição GET.
+        Executes GET request.
 
         Args:
-            endpoint: Endpoint da API
-            params: Parâmetros de query string
-            headers: Headers adicionais
+            endpoint: API endpoint
+            params: Query string parameters
+            headers: Additional headers
 
         Returns:
             Response object
@@ -69,13 +69,13 @@ class APIClient:
         headers: Optional[dict] = None
     ) -> requests.Response:
         """
-        Executa requisição POST.
+        Executes POST request.
 
         Args:
-            endpoint: Endpoint da API
-            data: Dados form-encoded
-            json: Dados JSON
-            headers: Headers adicionais
+            endpoint: API endpoint
+            data: Form-encoded data
+            json: JSON data
+            headers: Additional headers
 
         Returns:
             Response object
@@ -97,13 +97,13 @@ class APIClient:
         headers: Optional[dict] = None
     ) -> requests.Response:
         """
-        Executa requisição PUT.
+        Executes PUT request.
 
         Args:
-            endpoint: Endpoint da API
-            data: Dados form-encoded
-            json: Dados JSON
-            headers: Headers adicionais
+            endpoint: API endpoint
+            data: Form-encoded data
+            json: JSON data
+            headers: Additional headers
 
         Returns:
             Response object
@@ -123,11 +123,11 @@ class APIClient:
         headers: Optional[dict] = None
     ) -> requests.Response:
         """
-        Executa requisição DELETE.
+        Executes DELETE request.
 
         Args:
-            endpoint: Endpoint da API
-            headers: Headers adicionais
+            endpoint: API endpoint
+            headers: Additional headers
 
         Returns:
             Response object
@@ -147,13 +147,13 @@ class APIClient:
         headers: Optional[dict] = None
     ) -> requests.Response:
         """
-        Executa requisição PATCH.
+        Executes PATCH request.
 
         Args:
-            endpoint: Endpoint da API
-            data: Dados form-encoded
-            json: Dados JSON
-            headers: Headers adicionais
+            endpoint: API endpoint
+            data: Form-encoded data
+            json: JSON data
+            headers: Additional headers
 
         Returns:
             Response object

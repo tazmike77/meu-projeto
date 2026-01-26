@@ -1,112 +1,112 @@
-# Projeto de Testes Automatizados em Python
+# Python Automated Testing Project
 
-Framework de testes automatizados utilizando **pytest**, dividido em testes de **API** e **Frontend** com implementação do padrão **Page Object Model (POM)**.
+Automated testing framework using **pytest**, divided into **API** and **Frontend** tests with **Page Object Model (POM)** implementation.
 
-## Estrutura do Projeto
+## Project Structure
 
 ```
 meu-projeto/
 ├── config/
-│   └── config.yaml          # Configurações centralizadas
+│   └── config.yaml          # Centralized configurations
 ├── tests/
-│   ├── api/                  # Testes de API
-│   │   ├── conftest.py       # Fixtures específicas de API
-│   │   ├── test_users_api.py # Testes do endpoint users
-│   │   └── test_posts_api.py # Testes do endpoint posts
-│   └── frontend/             # Testes de Frontend
-│       ├── conftest.py       # Fixtures do Selenium
+│   ├── api/                  # API Tests
+│   │   ├── conftest.py       # API-specific fixtures
+│   │   ├── test_users_api.py # Users endpoint tests
+│   │   └── test_posts_api.py # Posts endpoint tests
+│   └── frontend/             # Frontend Tests
+│       ├── conftest.py       # Selenium fixtures
 │       ├── pages/            # Page Objects (POM)
-│       │   ├── base_page.py  # Classe base
-│       │   ├── login_page.py # Página de login
-│       │   └── inventory_page.py # Página de produtos
-│       ├── test_login.py     # Testes de login
-│       └── test_inventory.py # Testes de inventário
+│       │   ├── base_page.py  # Base class
+│       │   ├── login_page.py # Login page
+│       │   └── inventory_page.py # Products page
+│       ├── test_login.py     # Login tests
+│       └── test_inventory.py # Inventory tests
 ├── utils/
-│   ├── config.py             # Gestão de configurações
-│   └── api_client.py         # Cliente HTTP reutilizável
-├── conftest.py               # Fixtures globais
-├── pytest.ini                # Configuração do pytest
-├── requirements.txt          # Dependências
-└── README.md                 # Esta documentação
+│   ├── config.py             # Configuration management
+│   └── api_client.py         # Reusable HTTP client
+├── conftest.py               # Global fixtures
+├── pytest.ini                # Pytest configuration
+├── requirements.txt          # Dependencies
+└── README.md                 # This documentation
 ```
 
-## Instalação
+## Installation
 
-### 1. Criar ambiente virtual (recomendado)
+### 1. Create virtual environment (recommended)
 
 ```bash
 python -m venv venv
 source venv/bin/activate  # Linux/Mac
-# ou
+# or
 venv\Scripts\activate     # Windows
 ```
 
-### 2. Instalar dependências
+### 2. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Executar os Testes
+## Running Tests
 
-### Todos os testes
+### All tests
 
 ```bash
 pytest
 ```
 
-### Apenas testes de API
+### API tests only
 
 ```bash
 pytest tests/api/ -m api
 ```
 
-### Apenas testes de Frontend
+### Frontend tests only
 
 ```bash
 pytest tests/frontend/ -m frontend
 ```
 
-### Testes smoke (rápidos)
+### Smoke tests (quick)
 
 ```bash
 pytest -m smoke
 ```
 
-### Testes de regressão
+### Regression tests
 
 ```bash
 pytest -m regression
 ```
 
-### Com relatório HTML
+### With HTML report
 
 ```bash
 pytest --html=reports/report.html --self-contained-html
 ```
 
-### Em paralelo (mais rápido)
+### In parallel (faster)
 
 ```bash
-pytest -n auto  # Usa todos os cores disponíveis
+pytest -n auto  # Uses all available cores
 ```
 
 ---
 
-## Arquitetura e Conceitos
+## Architecture and Concepts
 
 ### 1. Page Object Model (POM)
 
-O **Page Object Model** é um padrão de design que separa a lógica dos testes da estrutura das páginas web.
+The **Page Object Model** is a design pattern that separates test logic from web page structure.
 
-#### Benefícios
+#### Benefits
 
-- **Manutenção facilitada**: Quando a UI muda, apenas o Page Object precisa ser atualizado
-- **Reutilização**: Os mesmos Page Objects podem ser usados em múltiplos testes
-- **Legibilidade**: Testes ficam mais claros e descritivos
-- **Encapsulamento**: Detalhes de implementação ficam escondidos
+- **Easy maintenance**: When the UI changes, only the Page Object needs updating
+- **Reusability**: The same Page Objects can be used in multiple tests
+- **Readability**: Tests become clearer and more descriptive
+- **Encapsulation**: Implementation details are hidden
 
-#### Como funciona
+#### How it works
 
 ```
 ┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
@@ -115,9 +115,9 @@ O **Page Object Model** é um padrão de design que separa a lógica dos testes 
 └─────────────────┘     └─────────────────┘     └─────────────────┘
 ```
 
-#### Exemplo prático
+#### Practical example
 
-**Sem POM** (difícil manutenção):
+**Without POM** (hard to maintain):
 ```python
 def test_login():
     driver.find_element(By.ID, "user-name").send_keys("user")
@@ -125,7 +125,7 @@ def test_login():
     driver.find_element(By.ID, "login-button").click()
 ```
 
-**Com POM** (recomendado):
+**With POM** (recommended):
 ```python
 def test_login(login_page, credentials):
     login_page.open()
@@ -133,19 +133,19 @@ def test_login(login_page, credentials):
     assert "inventory" in login_page.get_current_url()
 ```
 
-### 2. Estrutura de um Page Object
+### 2. Page Object Structure
 
 ```python
 class LoginPage(BasePage):
-    # 1. Localizadores (constantes)
+    # 1. Locators (constants)
     USERNAME_INPUT = (By.ID, "user-name")
     PASSWORD_INPUT = (By.ID, "password")
     LOGIN_BUTTON = (By.ID, "login-button")
 
-    # 2. Ações (métodos)
+    # 2. Actions (methods)
     def enter_username(self, username):
         self.type_text(self.USERNAME_INPUT, username)
-        return self  # Permite encadeamento
+        return self  # Allows method chaining
 
     def login(self, username, password):
         self.enter_username(username)
@@ -153,43 +153,43 @@ class LoginPage(BasePage):
         self.click_login()
 ```
 
-### 3. Fixtures do Pytest
+### 3. Pytest Fixtures
 
-**Fixtures** são funções que preparam dados ou recursos para os testes.
+**Fixtures** are functions that prepare data or resources for tests.
 
-#### Hierarquia de Fixtures
+#### Fixture Hierarchy
 
 ```
-conftest.py (raiz)           # Fixtures globais (config, credentials)
+conftest.py (root)           # Global fixtures (config, credentials)
     │
-    ├── tests/api/conftest.py     # Fixtures de API (api_client)
+    ├── tests/api/conftest.py     # API fixtures (api_client)
     │
-    └── tests/frontend/conftest.py # Fixtures de Frontend (driver, pages)
+    └── tests/frontend/conftest.py # Frontend fixtures (driver, pages)
 ```
 
-#### Escopos de Fixtures
+#### Fixture Scopes
 
-| Escopo     | Descrição                              | Exemplo           |
-|------------|----------------------------------------|-------------------|
-| `function` | Nova instância por teste               | WebDriver         |
-| `class`    | Compartilhada na classe                | -                 |
-| `module`   | Compartilhada no módulo                | api_client        |
-| `session`  | Compartilhada em toda a sessão         | config            |
+| Scope     | Description                            | Example           |
+|-----------|----------------------------------------|-------------------|
+| `function` | New instance per test                 | WebDriver         |
+| `class`    | Shared within class                   | -                 |
+| `module`   | Shared within module                  | api_client        |
+| `session`  | Shared across entire session          | config            |
 
-#### Exemplo de uso
+#### Usage example
 
 ```python
 @pytest.fixture(scope="function")
 def driver(frontend_config):
-    """Cria WebDriver para cada teste."""
+    """Creates WebDriver for each test."""
     driver = webdriver.Chrome()
-    yield driver  # Fornece o driver ao teste
-    driver.quit()  # Cleanup após o teste
+    yield driver  # Provides the driver to the test
+    driver.quit()  # Cleanup after test
 ```
 
-### 4. Cliente de API
+### 4. API Client
 
-O `APIClient` encapsula todas as chamadas HTTP:
+The `APIClient` encapsulates all HTTP calls:
 
 ```python
 class APIClient:
@@ -200,7 +200,7 @@ class APIClient:
         return self.session.post(self._build_url(endpoint), json=json)
 ```
 
-#### Uso nos testes
+#### Usage in tests
 
 ```python
 def test_get_users(api_client):
@@ -208,9 +208,9 @@ def test_get_users(api_client):
     assert response.status_code == 200
 ```
 
-### 5. Configuração Centralizada
+### 5. Centralized Configuration
 
-O ficheiro `config/config.yaml` centraliza todas as configurações:
+The `config/config.yaml` file centralizes all configurations:
 
 ```yaml
 api:
@@ -223,7 +223,7 @@ frontend:
   headless: true
 ```
 
-#### Override via variáveis de ambiente
+#### Override via environment variables
 
 ```bash
 export API_BASE_URL="https://staging.api.com"
@@ -232,90 +232,90 @@ pytest tests/api/
 
 ---
 
-## Marcadores (Markers)
+## Markers
 
-Os testes estão organizados com marcadores para execução seletiva:
+Tests are organized with markers for selective execution:
 
-| Marcador     | Descrição                         | Comando                |
+| Marker     | Description                         | Command                |
 |--------------|-----------------------------------|------------------------|
-| `@pytest.mark.api`        | Testes de API          | `pytest -m api`        |
-| `@pytest.mark.frontend`   | Testes de Frontend     | `pytest -m frontend`   |
-| `@pytest.mark.smoke`      | Testes rápidos/críticos| `pytest -m smoke`      |
-| `@pytest.mark.regression` | Testes de regressão    | `pytest -m regression` |
+| `@pytest.mark.api`        | API tests              | `pytest -m api`        |
+| `@pytest.mark.frontend`   | Frontend tests         | `pytest -m frontend`   |
+| `@pytest.mark.smoke`      | Quick/critical tests   | `pytest -m smoke`      |
+| `@pytest.mark.regression` | Regression tests       | `pytest -m regression` |
 
-### Combinação de marcadores
+### Combining markers
 
 ```bash
-pytest -m "api and smoke"           # Smoke tests de API
-pytest -m "frontend and not smoke"  # Frontend exceto smoke
+pytest -m "api and smoke"           # API smoke tests
+pytest -m "frontend and not smoke"  # Frontend except smoke
 ```
 
 ---
 
-## APIs de Teste Utilizadas
+## Test APIs Used
 
 ### JSONPlaceholder (API)
 
 - URL: https://jsonplaceholder.typicode.com
 - Endpoints: `/users`, `/posts`, `/comments`
-- Operações: GET, POST, PUT, PATCH, DELETE
+- Operations: GET, POST, PUT, PATCH, DELETE
 
 ### SauceDemo (Frontend)
 
 - URL: https://www.saucedemo.com
-- Credenciais de teste:
+- Test credentials:
   - `standard_user` / `secret_sauce`
   - `locked_out_user` / `secret_sauce`
 
 ---
 
-## Boas Práticas Implementadas
+## Best Practices Implemented
 
-1. **Separação de responsabilidades**: Testes, Page Objects e configurações em locais distintos
-2. **DRY (Don't Repeat Yourself)**: Reutilização via fixtures e classes base
-3. **Configuração externa**: Nenhum valor hardcoded nos testes
-4. **Esperas explícitas**: Uso de WebDriverWait em vez de `time.sleep()`
-5. **Cleanup automático**: Fixtures com `yield` garantem limpeza
-6. **Nomenclatura clara**: Nomes descritivos em testes e métodos
-7. **Documentação**: Docstrings explicando propósito de cada componente
-
----
-
-## Extensão do Projeto
-
-### Adicionar nova página (POM)
-
-1. Criar ficheiro em `tests/frontend/pages/nova_page.py`
-2. Herdar de `BasePage`
-3. Definir localizadores e métodos
-4. Adicionar fixture em `tests/frontend/conftest.py`
-
-### Adicionar novos testes de API
-
-1. Criar ficheiro em `tests/api/test_novo_endpoint.py`
-2. Usar fixture `api_client`
-3. Marcar com `@pytest.mark.api`
-
-### Adicionar novo endpoint à API
-
-1. Utilizar os métodos do `APIClient` (get, post, put, delete)
-2. Ou estender `APIClient` com métodos específicos
+1. **Separation of concerns**: Tests, Page Objects, and configurations in distinct locations
+2. **DRY (Don't Repeat Yourself)**: Reuse via fixtures and base classes
+3. **External configuration**: No hardcoded values in tests
+4. **Explicit waits**: Using WebDriverWait instead of `time.sleep()`
+5. **Automatic cleanup**: Fixtures with `yield` ensure cleanup
+6. **Clear naming**: Descriptive names in tests and methods
+7. **Documentation**: Docstrings explaining the purpose of each component
 
 ---
 
-## Resolução de Problemas
+## Extending the Project
 
-### ChromeDriver não encontrado
+### Adding a new page (POM)
 
-O `webdriver-manager` faz download automático. Se falhar:
+1. Create file in `tests/frontend/pages/new_page.py`
+2. Inherit from `BasePage`
+3. Define locators and methods
+4. Add fixture in `tests/frontend/conftest.py`
+
+### Adding new API tests
+
+1. Create file in `tests/api/test_new_endpoint.py`
+2. Use `api_client` fixture
+3. Mark with `@pytest.mark.api`
+
+### Adding a new API endpoint
+
+1. Use `APIClient` methods (get, post, put, delete)
+2. Or extend `APIClient` with specific methods
+
+---
+
+## Troubleshooting
+
+### ChromeDriver not found
+
+The `webdriver-manager` auto-downloads it. If it fails:
 
 ```bash
 pip install --upgrade webdriver-manager
 ```
 
-### Testes de frontend falham em CI/CD
+### Frontend tests fail in CI/CD
 
-Garantir modo headless:
+Ensure headless mode:
 
 ```yaml
 # config/config.yaml
@@ -323,9 +323,9 @@ frontend:
   headless: true
 ```
 
-### Timeout em elementos
+### Element timeout
 
-Aumentar o timeout em `config.yaml`:
+Increase timeout in `config.yaml`:
 
 ```yaml
 frontend:
@@ -335,7 +335,7 @@ frontend:
 
 ---
 
-## Relatórios
+## Reports
 
 ### HTML Report
 
@@ -352,6 +352,6 @@ allure serve allure-results
 
 ---
 
-## Licença
+## License
 
-Este projeto é disponibilizado para fins educacionais.
+This project is provided for educational purposes.

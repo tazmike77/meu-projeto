@@ -1,6 +1,6 @@
 """
-Base Page - Classe base para todos os Page Objects.
-Implementa o padrão Page Object Model (POM).
+Base Page - Base class for all Page Objects.
+Implements the Page Object Model (POM) pattern.
 """
 from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.remote.webelement import WebElement
@@ -12,22 +12,22 @@ from typing import List, Tuple
 
 class BasePage:
     """
-    Classe base que fornece métodos comuns para todas as páginas.
+    Base class that provides common methods for all pages.
 
-    O Page Object Model (POM) é um padrão de design que:
-    - Separa a lógica de teste da estrutura da página
-    - Encapsula os elementos e ações de cada página
-    - Facilita a manutenção quando a UI muda
-    - Promove reutilização de código
+    The Page Object Model (POM) is a design pattern that:
+    - Separates test logic from page structure
+    - Encapsulates the elements and actions of each page
+    - Facilitates maintenance when the UI changes
+    - Promotes code reuse
     """
 
     def __init__(self, driver: WebDriver, timeout: int = 10):
         """
-        Inicializa a página base.
+        Initializes the base page.
 
         Args:
-            driver: Instância do WebDriver
-            timeout: Tempo máximo de espera para elementos (segundos)
+            driver: WebDriver instance
+            timeout: Maximum wait time for elements (seconds)
         """
         self.driver = driver
         self.timeout = timeout
@@ -35,48 +35,48 @@ class BasePage:
 
     def find_element(self, locator: Tuple[str, str]) -> WebElement:
         """
-        Encontra um elemento com espera explícita.
+        Finds an element with explicit wait.
 
         Args:
-            locator: Tupla (By.XXX, "valor") para localizar o elemento
+            locator: Tuple (By.XXX, "value") to locate the element
 
         Returns:
-            WebElement encontrado
+            Found WebElement
 
         Raises:
-            TimeoutException: Se o elemento não for encontrado no tempo limite
+            TimeoutException: If element is not found within timeout
         """
         return self.wait.until(EC.presence_of_element_located(locator))
 
     def find_elements(self, locator: Tuple[str, str]) -> List[WebElement]:
         """
-        Encontra múltiplos elementos.
+        Finds multiple elements.
 
         Args:
-            locator: Tupla (By.XXX, "valor") para localizar os elementos
+            locator: Tuple (By.XXX, "value") to locate the elements
 
         Returns:
-            Lista de WebElements encontrados
+            List of found WebElements
         """
         return self.driver.find_elements(*locator)
 
     def click(self, locator: Tuple[str, str]) -> None:
         """
-        Clica num elemento após esperar que seja clicável.
+        Clicks an element after waiting for it to be clickable.
 
         Args:
-            locator: Tupla (By.XXX, "valor") para localizar o elemento
+            locator: Tuple (By.XXX, "value") to locate the element
         """
         element = self.wait.until(EC.element_to_be_clickable(locator))
         element.click()
 
     def type_text(self, locator: Tuple[str, str], text: str) -> None:
         """
-        Digita texto num campo após limpá-lo.
+        Types text into a field after clearing it.
 
         Args:
-            locator: Tupla (By.XXX, "valor") para localizar o elemento
-            text: Texto a ser digitado
+            locator: Tuple (By.XXX, "value") to locate the element
+            text: Text to be typed
         """
         element = self.find_element(locator)
         element.clear()
@@ -84,25 +84,25 @@ class BasePage:
 
     def get_text(self, locator: Tuple[str, str]) -> str:
         """
-        Obtém o texto de um elemento.
+        Gets the text of an element.
 
         Args:
-            locator: Tupla (By.XXX, "valor") para localizar o elemento
+            locator: Tuple (By.XXX, "value") to locate the element
 
         Returns:
-            Texto do elemento
+            Element text
         """
         return self.find_element(locator).text
 
     def is_element_visible(self, locator: Tuple[str, str]) -> bool:
         """
-        Verifica se um elemento está visível.
+        Checks if an element is visible.
 
         Args:
-            locator: Tupla (By.XXX, "valor") para localizar o elemento
+            locator: Tuple (By.XXX, "value") to locate the element
 
         Returns:
-            True se visível, False caso contrário
+            True if visible, False otherwise
         """
         try:
             self.wait.until(EC.visibility_of_element_located(locator))
@@ -112,13 +112,13 @@ class BasePage:
 
     def is_element_present(self, locator: Tuple[str, str]) -> bool:
         """
-        Verifica se um elemento está presente no DOM.
+        Checks if an element is present in the DOM.
 
         Args:
-            locator: Tupla (By.XXX, "valor") para localizar o elemento
+            locator: Tuple (By.XXX, "value") to locate the element
 
         Returns:
-            True se presente, False caso contrário
+            True if present, False otherwise
         """
         try:
             self.wait.until(EC.presence_of_element_located(locator))
@@ -128,13 +128,13 @@ class BasePage:
 
     def wait_for_element_to_disappear(self, locator: Tuple[str, str]) -> bool:
         """
-        Aguarda um elemento desaparecer.
+        Waits for an element to disappear.
 
         Args:
-            locator: Tupla (By.XXX, "valor") para localizar o elemento
+            locator: Tuple (By.XXX, "value") to locate the element
 
         Returns:
-            True se desapareceu, False caso contrário
+            True if disappeared, False otherwise
         """
         try:
             self.wait.until(EC.invisibility_of_element_located(locator))
@@ -143,31 +143,31 @@ class BasePage:
             return False
 
     def get_current_url(self) -> str:
-        """Retorna a URL atual."""
+        """Returns the current URL."""
         return self.driver.current_url
 
     def get_title(self) -> str:
-        """Retorna o título da página."""
+        """Returns the page title."""
         return self.driver.title
 
     def navigate_to(self, url: str) -> None:
         """
-        Navega para uma URL.
+        Navigates to a URL.
 
         Args:
-            url: URL de destino
+            url: Destination URL
         """
         self.driver.get(url)
 
     def refresh(self) -> None:
-        """Recarrega a página atual."""
+        """Reloads the current page."""
         self.driver.refresh()
 
     def take_screenshot(self, filename: str) -> None:
         """
-        Captura screenshot da página.
+        Captures a screenshot of the page.
 
         Args:
-            filename: Nome do arquivo (incluir extensão .png)
+            filename: File name (include .png extension)
         """
         self.driver.save_screenshot(filename)

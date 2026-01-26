@@ -1,6 +1,6 @@
 """
-Conftest para testes de Frontend.
-Define fixtures para Selenium WebDriver e Page Objects.
+Conftest for Frontend tests.
+Defines fixtures for Selenium WebDriver and Page Objects.
 """
 import pytest
 import sys
@@ -13,7 +13,7 @@ from selenium.webdriver.firefox.options import Options as FirefoxOptions
 from webdriver_manager.chrome import ChromeDriverManager
 from webdriver_manager.firefox import GeckoDriverManager
 
-# Adicionar o diretório raiz ao path para imports
+# Add root directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from tests.frontend.pages.login_page import LoginPage
@@ -23,16 +23,16 @@ from tests.frontend.pages.inventory_page import InventoryPage
 @pytest.fixture(scope="function")
 def driver(frontend_config):
     """
-    Fixture que fornece uma instância do WebDriver.
+    Fixture that provides a WebDriver instance.
 
-    Suporta Chrome e Firefox, com opção de modo headless.
-    O driver é encerrado automaticamente após cada teste.
+    Supports Chrome and Firefox, with headless mode option.
+    The driver is automatically closed after each test.
 
     Args:
-        frontend_config: Configurações de frontend
+        frontend_config: Frontend configurations
 
     Yields:
-        WebDriver: Instância configurada do browser
+        WebDriver: Configured browser instance
     """
     browser = frontend_config.get("browser", "chrome").lower()
     headless = frontend_config.get("headless", True)
@@ -59,28 +59,28 @@ def driver(frontend_config):
         driver.set_window_size(window_size["width"], window_size["height"])
 
     else:
-        raise ValueError(f"Browser '{browser}' não suportado. Use 'chrome' ou 'firefox'.")
+        raise ValueError(f"Browser '{browser}' not supported. Use 'chrome' or 'firefox'.")
 
-    # Configurar waits implícitos
+    # Configure implicit waits
     implicit_wait = frontend_config.get("implicit_wait", 10)
     driver.implicitly_wait(implicit_wait)
 
     yield driver
 
-    # Cleanup: fechar o browser após o teste
+    # Cleanup: close browser after test
     driver.quit()
 
 
 @pytest.fixture
 def login_page(driver):
     """
-    Fixture que fornece a página de login.
+    Fixture that provides the login page.
 
     Args:
         driver: WebDriver fixture
 
     Returns:
-        LoginPage: Instância da página de login
+        LoginPage: Login page instance
     """
     return LoginPage(driver)
 
@@ -88,13 +88,13 @@ def login_page(driver):
 @pytest.fixture
 def inventory_page(driver):
     """
-    Fixture que fornece a página de inventário.
+    Fixture that provides the inventory page.
 
     Args:
         driver: WebDriver fixture
 
     Returns:
-        InventoryPage: Instância da página de inventário
+        InventoryPage: Inventory page instance
     """
     return InventoryPage(driver)
 
@@ -102,15 +102,15 @@ def inventory_page(driver):
 @pytest.fixture
 def logged_in_user(login_page, credentials):
     """
-    Fixture que fornece um utilizador já autenticado.
-    Navega para a página de login e faz login automático.
+    Fixture that provides an already authenticated user.
+    Navigates to the login page and performs automatic login.
 
     Args:
         login_page: LoginPage fixture
-        credentials: Credenciais do conftest principal
+        credentials: Credentials from main conftest
 
     Returns:
-        LoginPage: Página após login (para navegação)
+        LoginPage: Page after login (for navigation)
     """
     login_page.open()
     login_page.login(

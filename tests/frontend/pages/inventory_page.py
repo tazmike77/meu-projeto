@@ -1,6 +1,6 @@
 """
-Inventory Page - Page Object para a página de produtos.
-Representa a página principal após login no SauceDemo.
+Inventory Page - Page Object for the products page.
+Represents the main page after login in SauceDemo.
 """
 from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webdriver import WebDriver
@@ -10,16 +10,16 @@ from typing import List
 
 class InventoryPage(BasePage):
     """
-    Page Object para a página de inventário/produtos do SauceDemo.
+    Page Object for the SauceDemo inventory/products page.
 
-    Esta página é exibida após um login bem-sucedido e contém
-    a lista de produtos disponíveis.
+    This page is displayed after a successful login and contains
+    the list of available products.
     """
 
-    # URL da página
+    # Page URL
     URL = "https://www.saucedemo.com/inventory.html"
 
-    # Localizadores dos elementos
+    # Element locators
     PAGE_TITLE = (By.CLASS_NAME, "title")
     INVENTORY_LIST = (By.CLASS_NAME, "inventory_list")
     INVENTORY_ITEM = (By.CLASS_NAME, "inventory_item")
@@ -35,78 +35,78 @@ class InventoryPage(BasePage):
 
     def __init__(self, driver: WebDriver, timeout: int = 10):
         """
-        Inicializa a página de inventário.
+        Initializes the inventory page.
 
         Args:
-            driver: Instância do WebDriver
-            timeout: Tempo máximo de espera para elementos
+            driver: WebDriver instance
+            timeout: Maximum wait time for elements
         """
         super().__init__(driver, timeout)
 
     def is_inventory_page(self) -> bool:
         """
-        Verifica se está na página de inventário.
+        Checks if on the inventory page.
 
         Returns:
-            True se na página de inventário, False caso contrário
+            True if on inventory page, False otherwise
         """
         return self.is_element_visible(self.INVENTORY_LIST)
 
     def get_page_title(self) -> str:
         """
-        Obtém o título da página.
+        Gets the page title.
 
         Returns:
-            Texto do título
+            Title text
         """
         return self.get_text(self.PAGE_TITLE)
 
     def get_product_count(self) -> int:
         """
-        Conta o número de produtos na página.
+        Counts the number of products on the page.
 
         Returns:
-            Número de produtos
+            Number of products
         """
         items = self.find_elements(self.INVENTORY_ITEM)
         return len(items)
 
     def get_product_names(self) -> List[str]:
         """
-        Obtém os nomes de todos os produtos.
+        Gets the names of all products.
 
         Returns:
-            Lista com os nomes dos produtos
+            List with product names
         """
         elements = self.find_elements(self.ITEM_NAME)
         return [element.text for element in elements]
 
     def get_product_prices(self) -> List[str]:
         """
-        Obtém os preços de todos os produtos.
+        Gets the prices of all products.
 
         Returns:
-            Lista com os preços dos produtos
+            List with product prices
         """
         elements = self.find_elements(self.ITEM_PRICE)
         return [element.text for element in elements]
 
     def add_first_product_to_cart(self) -> "InventoryPage":
         """
-        Adiciona o primeiro produto ao carrinho.
+        Adds the first product to the cart.
 
         Returns:
-            Self para encadeamento de métodos
+            Self for method chaining
         """
         self.click(self.ADD_TO_CART_BUTTON)
         return self
 
     def get_cart_count(self) -> int:
         """
-        Obtém o número de itens no carrinho.
+        Gets the number of items in the cart.
 
         Returns:
-            Número de itens (0 se badge não visível)
+            Number of items (0 if badge not visible)
         """
         if self.is_element_visible(self.SHOPPING_CART_BADGE):
             count_text = self.get_text(self.SHOPPING_CART_BADGE)
@@ -114,23 +114,23 @@ class InventoryPage(BasePage):
         return 0
 
     def open_cart(self) -> None:
-        """Abre o carrinho de compras."""
+        """Opens the shopping cart."""
         self.click(self.SHOPPING_CART_LINK)
 
     def open_menu(self) -> "InventoryPage":
         """
-        Abre o menu lateral.
+        Opens the side menu.
 
         Returns:
-            Self para encadeamento de métodos
+            Self for method chaining
         """
         self.click(self.BURGER_MENU)
         return self
 
     def logout(self) -> None:
-        """Executa logout do sistema."""
+        """Logs out of the system."""
         self.open_menu()
-        # Aguardar animação do menu
+        # Wait for menu animation
         self.wait.until(
             lambda d: self.is_element_visible(self.LOGOUT_LINK)
         )

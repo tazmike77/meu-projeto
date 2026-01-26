@@ -1,19 +1,19 @@
 """
-Testes de Frontend para a página de Login.
-Demonstra uso do Page Object Model com Selenium.
+Frontend tests for the Login page.
+Demonstrates Page Object Model usage with Selenium.
 """
 import pytest
 
 
 @pytest.mark.frontend
 class TestLogin:
-    """Testes para a funcionalidade de login."""
+    """Tests for login functionality."""
 
     @pytest.mark.smoke
     def test_login_page_loads(self, login_page):
         """
-        Teste: Página de login carrega corretamente.
-        Verifica se os elementos principais estão presentes.
+        Test: Login page loads correctly.
+        Verifies that main elements are present.
         """
         login_page.open()
 
@@ -22,8 +22,8 @@ class TestLogin:
 
     def test_successful_login(self, login_page, credentials):
         """
-        Teste: Login com credenciais válidas.
-        Verifica redirecionamento para página de inventário.
+        Test: Login with valid credentials.
+        Verifies redirect to inventory page.
         """
         login_page.open()
         login_page.login(
@@ -31,13 +31,13 @@ class TestLogin:
             password=credentials.get("password")
         )
 
-        # Após login bem-sucedido, deve redirecionar para inventário
+        # After successful login, should redirect to inventory
         assert "inventory" in login_page.get_current_url()
 
     def test_login_with_invalid_username(self, login_page, credentials):
         """
-        Teste: Login com username inválido.
-        Verifica exibição de mensagem de erro.
+        Test: Login with invalid username.
+        Verifies error message display.
         """
         login_page.open()
         login_page.login(
@@ -51,8 +51,8 @@ class TestLogin:
 
     def test_login_with_invalid_password(self, login_page, credentials):
         """
-        Teste: Login com password inválida.
-        Verifica exibição de mensagem de erro.
+        Test: Login with invalid password.
+        Verifies error message display.
         """
         login_page.open()
         login_page.login(
@@ -66,8 +66,8 @@ class TestLogin:
 
     def test_login_with_empty_credentials(self, login_page):
         """
-        Teste: Login sem preencher campos.
-        Verifica validação de campos obrigatórios.
+        Test: Login without filling fields.
+        Verifies required field validation.
         """
         login_page.open()
         login_page.click_login()
@@ -78,8 +78,8 @@ class TestLogin:
 
     def test_login_with_empty_password(self, login_page, credentials):
         """
-        Teste: Login sem password.
-        Verifica validação de campo obrigatório.
+        Test: Login without password.
+        Verifies required field validation.
         """
         login_page.open()
         login_page.enter_username(credentials.get("username"))
@@ -91,8 +91,8 @@ class TestLogin:
 
     def test_locked_out_user(self, login_page):
         """
-        Teste: Login com utilizador bloqueado.
-        Verifica tratamento de conta bloqueada.
+        Test: Login with locked out user.
+        Verifies locked account handling.
         """
         login_page.open()
         login_page.login(
@@ -106,27 +106,27 @@ class TestLogin:
 
     def test_close_error_message(self, login_page):
         """
-        Teste: Fechar mensagem de erro.
-        Verifica se o botão de fechar funciona.
+        Test: Close error message.
+        Verifies that the close button works.
         """
         login_page.open()
-        login_page.click_login()  # Gera erro
+        login_page.click_login()  # Generates error
 
         assert login_page.is_error_displayed()
 
         login_page.close_error()
-        # Após fechar, o erro não deve estar mais visível
-        # Nota: Dependendo da implementação, pode ser necessário verificar de outra forma
+        # After closing, the error should no longer be visible
+        # Note: Depending on implementation, may need to verify differently
 
 
 @pytest.mark.frontend
 class TestLoginChaining:
-    """Testes demonstrando encadeamento de métodos (fluent interface)."""
+    """Tests demonstrating method chaining (fluent interface)."""
 
     def test_fluent_login(self, login_page, credentials):
         """
-        Teste: Login usando encadeamento de métodos.
-        Demonstra o padrão fluent interface.
+        Test: Login using method chaining.
+        Demonstrates the fluent interface pattern.
         """
         login_page.open() \
             .enter_username(credentials.get("username")) \

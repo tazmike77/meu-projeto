@@ -1,30 +1,30 @@
 """
-Testes de API para o endpoint de Posts.
-Demonstra testes CRUD completos.
+API tests for the Posts endpoint.
+Demonstrates complete CRUD tests.
 """
 import pytest
 
 
 @pytest.mark.api
 class TestPostsAPI:
-    """Testes para o endpoint /posts."""
+    """Tests for the /posts endpoint."""
 
     def test_get_all_posts(self, api_client):
         """
-        Teste: Listar todos os posts.
-        Verifica paginação e estrutura.
+        Test: List all posts.
+        Verifies pagination and structure.
         """
         response = api_client.get("/posts")
 
         assert response.status_code == 200
         posts = response.json()
         assert isinstance(posts, list)
-        assert len(posts) == 100  # JSONPlaceholder retorna 100 posts
+        assert len(posts) == 100  # JSONPlaceholder returns 100 posts
 
     def test_get_single_post(self, api_client):
         """
-        Teste: Obter post específico.
-        Verifica dados do post.
+        Test: Get specific post.
+        Verifies post data.
         """
         post_id = 1
         response = api_client.get(f"/posts/{post_id}")
@@ -38,8 +38,8 @@ class TestPostsAPI:
 
     def test_get_posts_by_user(self, api_client):
         """
-        Teste: Filtrar posts por utilizador.
-        Verifica query parameters.
+        Test: Filter posts by user.
+        Verifies query parameters.
         """
         user_id = 1
         response = api_client.get("/posts", params={"userId": user_id})
@@ -52,8 +52,8 @@ class TestPostsAPI:
 
     def test_create_post(self, api_client, sample_post):
         """
-        Teste: Criar novo post.
-        Verifica criação com dados válidos.
+        Test: Create new post.
+        Verifies creation with valid data.
         """
         response = api_client.post("/posts", json=sample_post)
 
@@ -66,8 +66,8 @@ class TestPostsAPI:
 
     def test_update_post(self, api_client, sample_post):
         """
-        Teste: Atualizar post existente.
-        Verifica PUT completo.
+        Test: Update existing post.
+        Verifies complete PUT.
         """
         post_id = 1
         response = api_client.put(f"/posts/{post_id}", json=sample_post)
@@ -79,11 +79,11 @@ class TestPostsAPI:
 
     def test_partial_update_post(self, api_client):
         """
-        Teste: Atualização parcial de post.
-        Verifica PATCH.
+        Test: Partial post update.
+        Verifies PATCH.
         """
         post_id = 1
-        patch_data = {"title": "Título Atualizado via PATCH"}
+        patch_data = {"title": "Title Updated via PATCH"}
 
         response = api_client.patch(f"/posts/{post_id}", json=patch_data)
 
@@ -93,8 +93,8 @@ class TestPostsAPI:
 
     def test_delete_post(self, api_client):
         """
-        Teste: Eliminar post.
-        Verifica DELETE.
+        Test: Delete post.
+        Verifies DELETE.
         """
         post_id = 1
         response = api_client.delete(f"/posts/{post_id}")
@@ -103,8 +103,8 @@ class TestPostsAPI:
 
     def test_get_post_comments(self, api_client):
         """
-        Teste: Obter comentários de um post.
-        Verifica nested resources.
+        Test: Get comments from a post.
+        Verifies nested resources.
         """
         post_id = 1
         response = api_client.get(f"/posts/{post_id}/comments")
@@ -120,24 +120,24 @@ class TestPostsAPI:
     @pytest.mark.smoke
     def test_posts_response_structure(self, api_client):
         """
-        Teste Smoke: Verificar estrutura da resposta.
-        Validação básica de schema.
+        Smoke Test: Verify response structure.
+        Basic schema validation.
         """
         response = api_client.get("/posts/1")
         post = response.json()
 
         required_fields = ["id", "title", "body", "userId"]
         for field in required_fields:
-            assert field in post, f"Campo '{field}' não encontrado"
+            assert field in post, f"Field '{field}' not found"
 
     @pytest.mark.regression
     def test_post_title_not_empty(self, api_client):
         """
-        Teste de Regressão: Títulos não devem estar vazios.
-        Verifica integridade dos dados.
+        Regression Test: Titles should not be empty.
+        Verifies data integrity.
         """
         response = api_client.get("/posts")
         posts = response.json()
 
-        for post in posts[:10]:  # Verificar primeiros 10
-            assert post["title"].strip(), f"Post {post['id']} tem título vazio"
+        for post in posts[:10]:  # Check first 10
+            assert post["title"].strip(), f"Post {post['id']} has empty title"

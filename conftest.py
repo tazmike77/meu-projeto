@@ -1,5 +1,5 @@
 """
-Conftest principal - Fixtures globais para todos os testes.
+Main conftest - Global fixtures for all tests.
 """
 import pytest
 import yaml
@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 def load_config():
-    """Carrega as configurações do arquivo YAML."""
+    """Loads configurations from the YAML file."""
     config_path = Path(__file__).parent / "config" / "config.yaml"
     with open(config_path, "r", encoding="utf-8") as f:
         return yaml.safe_load(f)
@@ -16,25 +16,25 @@ def load_config():
 @pytest.fixture(scope="session")
 def config():
     """
-    Fixture que fornece as configurações do projeto.
-    Escopo de sessão para carregar apenas uma vez.
+    Fixture that provides project configurations.
+    Session scope to load only once.
     """
     return load_config()
 
 
 @pytest.fixture(scope="session")
 def api_config(config):
-    """Retorna apenas as configurações de API."""
+    """Returns only API configurations."""
     return config.get("api", {})
 
 
 @pytest.fixture(scope="session")
 def frontend_config(config):
-    """Retorna apenas as configurações de frontend."""
+    """Returns only frontend configurations."""
     return config.get("frontend", {})
 
 
 @pytest.fixture(scope="session")
 def credentials(config):
-    """Retorna as credenciais de teste."""
+    """Returns test credentials."""
     return config.get("credentials", {})

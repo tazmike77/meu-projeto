@@ -1,6 +1,6 @@
 """
-Módulo de configuração do projeto.
-Centraliza o acesso às configurações.
+Project configuration module.
+Centralizes access to configurations.
 """
 import os
 import yaml
@@ -10,8 +10,8 @@ from typing import Any, Optional
 
 class Config:
     """
-    Classe singleton para gestão de configurações.
-    Carrega configurações do YAML e permite override via variáveis de ambiente.
+    Singleton class for configuration management.
+    Loads configurations from YAML and allows override via environment variables.
     """
 
     _instance: Optional["Config"] = None
@@ -24,7 +24,7 @@ class Config:
         return cls._instance
 
     def _load_config(self) -> None:
-        """Carrega as configurações do arquivo YAML."""
+        """Loads configurations from the YAML file."""
         config_path = Path(__file__).parent.parent / "config" / "config.yaml"
 
         if config_path.exists():
@@ -33,23 +33,23 @@ class Config:
 
     def get(self, key: str, default: Any = None) -> Any:
         """
-        Obtém um valor de configuração.
-        Primeiro verifica variáveis de ambiente, depois o arquivo YAML.
+        Gets a configuration value.
+        First checks environment variables, then the YAML file.
 
         Args:
-            key: Chave da configuração (suporta notação com ponto: "api.base_url")
-            default: Valor padrão se não encontrado
+            key: Configuration key (supports dot notation: "api.base_url")
+            default: Default value if not found
 
         Returns:
-            Valor da configuração
+            Configuration value
         """
-        # Verificar variável de ambiente (converte pontos em underscores)
+        # Check environment variable (converts dots to underscores)
         env_key = key.upper().replace(".", "_")
         env_value = os.getenv(env_key)
         if env_value is not None:
             return env_value
 
-        # Navegar pela configuração usando notação com ponto
+        # Navigate configuration using dot notation
         keys = key.split(".")
         value = self._config
 
@@ -66,25 +66,25 @@ class Config:
 
     @property
     def api_base_url(self) -> str:
-        """URL base da API."""
+        """API base URL."""
         return self.get("api.base_url", "")
 
     @property
     def api_timeout(self) -> int:
-        """Timeout das requisições API."""
+        """API request timeout."""
         return self.get("api.timeout", 30)
 
     @property
     def frontend_base_url(self) -> str:
-        """URL base do frontend."""
+        """Frontend base URL."""
         return self.get("frontend.base_url", "")
 
     @property
     def browser(self) -> str:
-        """Browser para testes frontend."""
+        """Browser for frontend tests."""
         return self.get("frontend.browser", "chrome")
 
     @property
     def headless(self) -> bool:
-        """Executar browser em modo headless."""
+        """Run browser in headless mode."""
         return self.get("frontend.headless", True)

@@ -1,6 +1,6 @@
 """
-Login Page - Page Object para a página de login.
-Exemplo usando o site SauceDemo.
+Login Page - Page Object for the login page.
+Example using the SauceDemo website.
 """
 from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webdriver import WebDriver
@@ -9,17 +9,17 @@ from tests.frontend.pages.base_page import BasePage
 
 class LoginPage(BasePage):
     """
-    Page Object para a página de login do SauceDemo.
+    Page Object for the SauceDemo login page.
 
-    Esta classe encapsula todos os elementos e ações da página de login,
-    seguindo o padrão Page Object Model.
+    This class encapsulates all elements and actions of the login page,
+    following the Page Object Model pattern.
     """
 
-    # URL da página
+    # Page URL
     URL = "https://www.saucedemo.com"
 
-    # Localizadores dos elementos (By.XXX, "valor")
-    # Usar constantes facilita a manutenção quando os seletores mudam
+    # Element locators (By.XXX, "value")
+    # Using constants facilitates maintenance when selectors change
     USERNAME_INPUT = (By.ID, "user-name")
     PASSWORD_INPUT = (By.ID, "password")
     LOGIN_BUTTON = (By.ID, "login-button")
@@ -28,61 +28,61 @@ class LoginPage(BasePage):
 
     def __init__(self, driver: WebDriver, timeout: int = 10):
         """
-        Inicializa a página de login.
+        Initializes the login page.
 
         Args:
-            driver: Instância do WebDriver
-            timeout: Tempo máximo de espera para elementos
+            driver: WebDriver instance
+            timeout: Maximum wait time for elements
         """
         super().__init__(driver, timeout)
 
     def open(self) -> "LoginPage":
         """
-        Abre a página de login.
+        Opens the login page.
 
         Returns:
-            Self para encadeamento de métodos
+            Self for method chaining
         """
         self.navigate_to(self.URL)
         return self
 
     def enter_username(self, username: str) -> "LoginPage":
         """
-        Preenche o campo de username.
+        Fills the username field.
 
         Args:
-            username: Nome de utilizador
+            username: Username
 
         Returns:
-            Self para encadeamento de métodos
+            Self for method chaining
         """
         self.type_text(self.USERNAME_INPUT, username)
         return self
 
     def enter_password(self, password: str) -> "LoginPage":
         """
-        Preenche o campo de password.
+        Fills the password field.
 
         Args:
-            password: Palavra-passe
+            password: Password
 
         Returns:
-            Self para encadeamento de métodos
+            Self for method chaining
         """
         self.type_text(self.PASSWORD_INPUT, password)
         return self
 
     def click_login(self) -> None:
-        """Clica no botão de login."""
+        """Clicks the login button."""
         self.click(self.LOGIN_BUTTON)
 
     def login(self, username: str, password: str) -> None:
         """
-        Executa o fluxo completo de login.
+        Executes the complete login flow.
 
         Args:
-            username: Nome de utilizador
-            password: Palavra-passe
+            username: Username
+            password: Password
         """
         self.enter_username(username)
         self.enter_password(password)
@@ -90,28 +90,28 @@ class LoginPage(BasePage):
 
     def get_error_message(self) -> str:
         """
-        Obtém a mensagem de erro exibida.
+        Gets the displayed error message.
 
         Returns:
-            Texto da mensagem de erro
+            Error message text
         """
         return self.get_text(self.ERROR_MESSAGE)
 
     def is_error_displayed(self) -> bool:
         """
-        Verifica se há mensagem de erro visível.
+        Checks if there is a visible error message.
 
         Returns:
-            True se erro visível, False caso contrário
+            True if error visible, False otherwise
         """
         return self.is_element_visible(self.ERROR_MESSAGE)
 
     def close_error(self) -> "LoginPage":
         """
-        Fecha a mensagem de erro.
+        Closes the error message.
 
         Returns:
-            Self para encadeamento de métodos
+            Self for method chaining
         """
         if self.is_error_displayed():
             self.click(self.ERROR_BUTTON)
@@ -119,9 +119,9 @@ class LoginPage(BasePage):
 
     def is_login_page(self) -> bool:
         """
-        Verifica se está na página de login.
+        Checks if on the login page.
 
         Returns:
-            True se na página de login, False caso contrário
+            True if on login page, False otherwise
         """
         return self.is_element_visible(self.LOGIN_BUTTON)

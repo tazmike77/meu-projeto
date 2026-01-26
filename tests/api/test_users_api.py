@@ -1,18 +1,18 @@
 """
-Testes de API para o endpoint de Users.
-Utiliza a API pública JSONPlaceholder para demonstração.
+API tests for the Users endpoint.
+Uses the public JSONPlaceholder API for demonstration.
 """
 import pytest
 
 
 @pytest.mark.api
 class TestUsersAPI:
-    """Testes para o endpoint /users."""
+    """Tests for the /users endpoint."""
 
     def test_get_all_users(self, api_client):
         """
-        Teste: Listar todos os utilizadores.
-        Verifica se a API retorna uma lista de utilizadores.
+        Test: List all users.
+        Verifies that API returns a list of users.
         """
         response = api_client.get("/users")
 
@@ -23,8 +23,8 @@ class TestUsersAPI:
 
     def test_get_single_user(self, api_client):
         """
-        Teste: Obter um utilizador específico.
-        Verifica se a API retorna os dados corretos do utilizador.
+        Test: Get a specific user.
+        Verifies that API returns correct user data.
         """
         user_id = 1
         response = api_client.get(f"/users/{user_id}")
@@ -38,8 +38,8 @@ class TestUsersAPI:
 
     def test_get_nonexistent_user(self, api_client):
         """
-        Teste: Obter utilizador inexistente.
-        Verifica se a API retorna 404 para ID inválido.
+        Test: Get nonexistent user.
+        Verifies that API returns 404 for invalid ID.
         """
         response = api_client.get("/users/99999")
 
@@ -47,8 +47,8 @@ class TestUsersAPI:
 
     def test_create_user(self, api_client, sample_user):
         """
-        Teste: Criar novo utilizador.
-        Verifica se a API aceita criação de utilizador.
+        Test: Create new user.
+        Verifies that API accepts user creation.
         """
         response = api_client.post("/users", json=sample_user)
 
@@ -60,13 +60,13 @@ class TestUsersAPI:
 
     def test_update_user(self, api_client):
         """
-        Teste: Atualizar utilizador existente.
-        Verifica se a API aceita atualização de dados.
+        Test: Update existing user.
+        Verifies that API accepts data update.
         """
         user_id = 1
         update_data = {
-            "name": "Nome Atualizado",
-            "email": "atualizado@example.com"
+            "name": "Updated Name",
+            "email": "updated@example.com"
         }
 
         response = api_client.put(f"/users/{user_id}", json=update_data)
@@ -77,11 +77,11 @@ class TestUsersAPI:
 
     def test_patch_user(self, api_client):
         """
-        Teste: Atualização parcial de utilizador.
-        Verifica se PATCH funciona para campos individuais.
+        Test: Partial user update.
+        Verifies that PATCH works for individual fields.
         """
         user_id = 1
-        patch_data = {"name": "Nome Parcialmente Atualizado"}
+        patch_data = {"name": "Partially Updated Name"}
 
         response = api_client.patch(f"/users/{user_id}", json=patch_data)
 
@@ -91,8 +91,8 @@ class TestUsersAPI:
 
     def test_delete_user(self, api_client):
         """
-        Teste: Eliminar utilizador.
-        Verifica se a API aceita eliminação.
+        Test: Delete user.
+        Verifies that API accepts deletion.
         """
         user_id = 1
         response = api_client.delete(f"/users/{user_id}")
@@ -101,8 +101,8 @@ class TestUsersAPI:
 
     def test_get_user_posts(self, api_client):
         """
-        Teste: Obter posts de um utilizador.
-        Verifica relacionamento user -> posts.
+        Test: Get posts from a user.
+        Verifies user -> posts relationship.
         """
         user_id = 1
         response = api_client.get(f"/users/{user_id}/posts")
@@ -110,19 +110,19 @@ class TestUsersAPI:
         assert response.status_code == 200
         posts = response.json()
         assert isinstance(posts, list)
-        # Todos os posts devem pertencer ao utilizador
+        # All posts must belong to the user
         for post in posts:
             assert post["userId"] == user_id
 
     @pytest.mark.smoke
     def test_users_response_structure(self, api_client):
         """
-        Teste Smoke: Verificar estrutura da resposta.
-        Garante que os campos esperados estão presentes.
+        Smoke Test: Verify response structure.
+        Ensures expected fields are present.
         """
         response = api_client.get("/users/1")
         user = response.json()
 
         required_fields = ["id", "name", "username", "email", "address", "phone", "website", "company"]
         for field in required_fields:
-            assert field in user, f"Campo '{field}' não encontrado na resposta"
+            assert field in user, f"Field '{field}' not found in response"

@@ -1,20 +1,20 @@
-# Framework de testes
+# Testing framework
 pytest==8.3.4
 pytest-html==4.1.1
 pytest-xdist==3.5.0
 
-# Testes API
+# API Tests
 requests==2.32.3
 pytest-responses==0.5.1
 
-# Testes Frontend (Selenium)
+# Frontend Tests (Selenium)
 selenium==4.27.1
 webdriver-manager==4.0.2
 
-# Utilitários
+# Utilities
 python-dotenv==1.0.1
 pyyaml==6.0.2
 allure-pytest==2.13.5
 
-# Validação de dados
+# Data validation
 jsonschema==4.23.0

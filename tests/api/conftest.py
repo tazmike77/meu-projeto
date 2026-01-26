@@ -1,12 +1,12 @@
 """
-Conftest para testes de API.
-Define fixtures específicas para testes de API.
+Conftest for API tests.
+Defines specific fixtures for API tests.
 """
 import pytest
 import sys
 from pathlib import Path
 
-# Adicionar o diretório raiz ao path para imports
+# Add root directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from utils.api_client import APIClient
@@ -15,13 +15,13 @@ from utils.api_client import APIClient
 @pytest.fixture(scope="module")
 def api_client(api_config):
     """
-    Fixture que fornece um cliente API configurado.
+    Fixture that provides a configured API client.
 
     Args:
-        api_config: Configurações de API do conftest principal
+        api_config: API configurations from main conftest
 
     Returns:
-        Instância do APIClient
+        APIClient instance
     """
     base_url = api_config.get("base_url", "https://jsonplaceholder.typicode.com")
     return APIClient(base_url=base_url)
@@ -29,21 +29,21 @@ def api_client(api_config):
 
 @pytest.fixture
 def sample_user():
-    """Fixture que fornece dados de um utilizador de exemplo."""
+    """Fixture that provides sample user data."""
     return {
-        "name": "João Silva",
-        "username": "joaosilva",
-        "email": "joao.silva@example.com",
+        "name": "John Smith",
+        "username": "johnsmith",
+        "email": "john.smith@example.com",
         "phone": "123-456-7890",
-        "website": "joaosilva.com"
+        "website": "johnsmith.com"
     }
 
 
 @pytest.fixture
 def sample_post():
-    """Fixture que fornece dados de um post de exemplo."""
+    """Fixture that provides sample post data."""
     return {
-        "title": "Título do Post de Teste",
-        "body": "Este é o conteúdo do post de teste.",
+        "title": "Test Post Title",
+        "body": "This is the test post content.",
         "userId": 1
     }
