@@ -1,0 +1,28 @@
+# Configurações do projeto de testes
+
+# Configurações da API
+api:
+  base_url: "https://jsonplaceholder.typicode.com"
+  timeout: 30
+  headers:
+    Content-Type: "application/json"
+    Accept: "application/json"
+
+# Configurações do Frontend
+frontend:
+  base_url: "https://www.saucedemo.com"
+  browser: "chrome"
+  headless: true
+  implicit_wait: 10
+  explicit_wait: 20
+  window_size:
+    width: 1920
+    height: 1080
+
+# Credenciais de teste (usar variáveis de ambiente em produção)
+credentials:
+  username: "standard_user"
+  password: "secret_sauce"
+
+# Configurações de ambiente
+environment: "test"
